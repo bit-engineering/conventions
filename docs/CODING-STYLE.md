@@ -21,7 +21,7 @@ The full workflow — local vs published history, push conflicts, bugfix branche
 
 ## Commits
 
-**One small commit per fix; the message references the issue (#N); every commit carries the trailer below.**
+**Published commits: `<type>: <step-description> (#N)` — types: feat/fix/docs/chore/refactor/test; the issue ref on EVERY commit of an issue-series, each description naming that commit's own step. Local checkpoint commits are free-form until cleanup (decision 6). Every commit carries the trailer below.**
 
 Published history is the clean narrative: local checkpoint commits are reworded, squashed and reordered before pushing (see the workflow file). Every published commit should be in a working state — compilable, gates passing where feasible; broken local steps are squashed or reordered before pushing. Before every push, review messages and diff — see [workflows/dev-main.md](workflows/dev-main.md), "Before pushing".
 

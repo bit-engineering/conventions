@@ -6,10 +6,10 @@
 
 ## Steps (feature releases, from `dev`)
 
-1. **Version bump** on `dev` (version file / CHANGELOG per repo). Scheme: see [CODING-STYLE.md](CODING-STYLE.md), "Versioning" — pre-1.0 `0.a.b` with `a` the breaking line; strict semver from 1.0.
-2. **Full checks on `dev`:** green CI + the repo's test gates per [TESTING.md](TESTING.md).
+1. **Version bump** on `dev` *(if the repo has a version file or CHANGELOG — conventions' version lives in tags only)*. Scheme: see [CODING-STYLE.md](CODING-STYLE.md), "Versioning" — pre-1.0 `0.a.b` with `a` the breaking line; strict semver from 1.0.
+2. **Full checks on `dev`:** green CI *if existing*; otherwise the repo's local gates per [TESTING.md](TESTING.md) (conventions: test script + `bash -n`).
 3. **Documentation review right before tagging:** read every user-facing doc on `dev` and check every factual claim — config keys, defaults, limits, commands, ports, paths, version numbers — against the code **on the same branch**. Fix misinformation as docs-only commits BEFORE tagging: the tag (and therefore `main`) serves these docs to users.
-4. **Tag the `dev` head** (`v*`) and push the tag. CI runs on the tag SHA; the release workflow gates (green checks on the tag SHA) → publishes.
+4. **Tag the `dev` head** (`v*`) and push the tag. CI runs on the tag SHA *if existing*; the release workflow gates (green checks on the tag SHA) → publishes *if the repo publishes artifacts (conventions: nothing to publish)*.
 5. **Only after publish is green: fast-forward `main` to the tagged commit** (`git merge --ff-only <tag>`) and push `main`. `main` triggers no workflows — it is a pure pointer to the released state; the identical SHA was already green on `dev` and gate-checked on the tag. If ff is impossible (`main` moved meanwhile): abort, merge `main` into `dev`, re-run the checks, re-tag. Never force-push.
 
 ## Bugfix releases

@@ -19,10 +19,10 @@
 ```bash
 git fetch origin
 git status --short                                    # nothing forgotten, nothing extra
-git log --format='--- %h ---%n%B' origin/dev..HEAD    # read EVERY message: subject,
+git log --format='--- %h ---%n%B' origin/<branch>..HEAD    # read EVERY message: subject,
                                                       # blank line before the trailer
                                                       # block, issue ref, typos
-git diff origin/dev..HEAD                             # read the ACTUAL diff, not --stat:
+git diff origin/<branch>..HEAD                             # read the ACTUAL diff, not --stat:
                                                       # heredoc escaping, backticks,
                                                       # <fill in> placeholders left behind,
                                                       # file contents really written
