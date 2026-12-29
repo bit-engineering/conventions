@@ -4,19 +4,33 @@ How we work in this org: process, style and tooling agreements — branching and
 
 **Every repo is free to adopt these conventions, adapt them in its own copy, and propose global changes here.** Adoption is always deliberate.
 
-## Model
+## Setting up a new project
 
-- **New projects** copy from this repo (GitHub "Use this template" or a manual copy) — every project is self-explorable from a fresh clone, no global setup on any laptop or PC.
-- **Updates** spread via a diff helper: when this repo changes, each project runs its sync script, reviews the diff and discusses what to adopt. Adoption decisions are posted as issue comments in the project's own repo.
-- **Changes here** happen through issues and pull requests in this repo; each repo then decides for itself whether to adopt.
+Tell your coding agent: **"Read the conventions repo (bit-engineering/conventions) README and apply it to this repo."**
+
+The agent then:
+1. Copies the core docs and the shared skills (`.vibe/skills/`) into the project.
+2. Asks which workflow (`docs/workflows/`) and language docs (`docs/lang/`) the project uses, and copies those.
+3. Writes the project's `AGENTS.md`: `[sync]` pointers to the copied conventions files, `[project]` pointers to project-owned files, and the sync line `<!-- conventions-sync: <sha> -->` pinning the conventions commit used.
+4. Puts project-specific content (build commands, layout, architecture) in project files pointed to by `[project]` pointers — never inside synced files.
+
+Every project is self-explorable from a fresh clone — no global setup on any laptop or PC (one Vibe trust prompt for project-local `.vibe/`).
+
+## Keeping in sync
+
+`scripts/conventions-sync.sh` (copied into the project during setup) reads the sync line and `[sync]` pointers from AGENTS.md, diffs the conventions repo since the pinned SHA for exactly those paths, and suggests a patch — it never applies anything. Adopting a patch is a deliberate decision, discussed in chat and posted as an issue comment in the project repo. `[project]` pointers and project files are never touched.
+
+## Changes here
+
+Changes to these conventions happen through issues and pull requests in this repo; each repo then decides for itself whether to adopt. Development happens on `dev`, `main` moves only at tags (see the decision log).
 
 ## Contents (being drafted)
 
 - `AGENTS.md` — router with binding pointers (template)
-- `docs/` — process rules, doc templates, router, `lang/` per-language style docs
-- `.vibe/skills/` — shared Vibe skills (`audit-and-fix`, `maintain-and-fix`)
+- `docs/` — process rules, doc templates, router, `lang/` per-language style docs, `workflows/` named branching workflows
+- `.vibe/skills/` — shared Vibe skills (`audit-and-fix`, `maintain-and-fix`; copy-source only, they execute in the project repos)
 - `scripts/` — the sync helper
 
 ## Decision log
 
-The decisions that shape this repo are logged in the issues — start with #1.
+The decisions that shape this repo are logged in issue #1.
