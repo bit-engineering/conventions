@@ -24,10 +24,10 @@ Every project is self-explorable from a fresh clone — no global setup on any l
 
 Changes to these conventions happen through issues and pull requests in this repo; each repo then decides for itself whether to adopt. Development happens on `dev`, `main` moves only at tags (see the decision log).
 
-## Contents (being drafted)
+## Contents
 
-- `AGENTS.md` — router with binding pointers (template)
-- `docs/` — process rules, doc templates, router, `lang/` per-language style docs, `workflows/` named branching workflows
+- `AGENTS.md` — this repo's router; `docs/AGENTS.template.md` — the template for project `AGENTS.md` files
+- `docs/` — process rules (CODING-STYLE, TESTING, RELEASE), router, `lang/` per-language style docs, `workflows/` named branching workflows
 - `.vibe/skills/` — shared Vibe skills (`audit-and-fix`, `maintain-and-fix`, `conventions-sync`; copy-source only, they execute in the project repos)
 - `scripts/` — the sync helper
 
