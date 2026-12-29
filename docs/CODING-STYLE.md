@@ -44,7 +44,7 @@ Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 ## Documentation rules
 
 - **One home per rule:** a rule lives in exactly one file; `AGENTS.md` holds pointers, never copies.
-- **`AGENTS.md` = router + sync manifest:** task-triggered imperative pointers ("before X, read Y and follow it"), `[sync]`/`[project]` pointer types, and the sync line. Agents don't auto-load pointed-to files, so pointers are binding and task-triggered. Project-specific content lives in project files reached via `[project]` pointers.
+- **`AGENTS.md` = router + sync manifest:** task-triggered imperative pointers ("before X, read Y and follow it"), `[sync]`/`[project]` pointer types, and the sync line. Agents don't auto-load pointed-to files, so pointers are binding and task-triggered. Project-specific content lives in project files reached via `[project]` pointers; local modifications of synced files are allowed when they stay diff-friendly (additive; no rewrites of upstream lines).
 - **Hard rule first, explorative text below** — in this file and every task file.
 - **Living document:** every refactoring step updates the docs it touches (definition of done).
 - **Size:** split a file at ~150 lines of markdown text (images excluded) or when it covers two distinct tasks, whichever comes first. Images live as separate files, never inlined.

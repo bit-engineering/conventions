@@ -25,5 +25,6 @@ workflow: dev-main
 - [project] README.md
 
 Project-specific content (build commands, layout, architecture) lives in the
-[project] files above — never inside synced files, so upstream patches stay
-cleanly applicable.
+[project] files above — prefer these. Local modifications of synced files are
+allowed when they stay diff-friendly (additive; no rewrites of upstream lines);
+the sync script flags patches that no longer apply cleanly for hand-merging.
