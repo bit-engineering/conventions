@@ -12,4 +12,4 @@ This repo is the **copy-source** for all other repos — its files are synced OU
 - [project] .vibe/skills/ — shared skills (execute here too): audit-and-fix, maintain-and-fix, conventions-sync
 - [project] scripts/conventions-sync.sh — the sync tool projects copy
 
-Operational: docs and shell scripts only, no build/test suite (docs/TESTING.md). Commits carry the Mistral Vibe trailer and reference conventions#1.
+Operational: docs and shell scripts only; gates per docs/TESTING.md (test script + `bash -n`). Commits carry the Mistral Vibe trailer and reference their issue (decision 10).
