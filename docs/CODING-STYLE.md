@@ -36,10 +36,10 @@ Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 
 ## Issues & workflow
 
-- **One issue per finding; assign a milestone** (in repos that use milestones).
+- **One issue per finding; assign a milestone** — milestones are version-shaped: one open milestone per planned release, named after the version; every issue is assigned to the milestone of the version that resolves it (decision 12).
 - **Design decisions: discuss one at a time in plain chat, then post the decision as an issue comment immediately.**
 - **Close an issue only after push + green CI on the head**; comment naming the commit; verify the closed state via API. **Exception: docs-only changes** (no code touched, previous head green) may close with CI still running — note the exception in the closing comment.
-- Audit-round findings follow the `audit-and-fix` skill's labeling scheme: category label exactly `audit`, priority from severity, `decision` label once a decision is posted.
+- **Org-wide labels: exactly `audit`, `refactoring`, `decision`** (decision 13) — `audit` = audit-round category, `refactoring` = maintainability-round category, `decision` = added once a decision is posted. Priority/effort are native issue fields, never label substitutes; project-specific labels stay per-repo. Round findings follow the skills' labeling schemes (`audit-and-fix`, `maintain-and-fix`).
 
 ## Documentation rules
 
