@@ -9,7 +9,7 @@ How we work in this org: process, style and tooling agreements — branching and
 Tell your coding agent: **"Read the conventions repo (bit-engineering/conventions) README and apply it to this repo."**
 
 The agent then:
-1. Copies the core docs and the shared skills (`.vibe/skills/`) into the project.
+1. Copies the core docs, the shared skills (`.vibe/skills/`) and the sync script (`scripts/conventions-sync.sh`) into the project.
 2. Asks which workflow (`docs/workflows/`) and language docs (`docs/lang/`) the project uses, and copies those.
 3. Writes the project's `AGENTS.md`: `[sync]` pointers to the copied conventions files, `[project]` pointers to project-owned files, and the sync line `<!-- conventions-sync: <sha> -->` pinning the conventions commit used.
 4. Puts project-specific content (build commands, layout, architecture) in project files pointed to by `[project]` pointers — never inside synced files.
