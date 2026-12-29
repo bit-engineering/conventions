@@ -1,0 +1,29 @@
+# AGENTS.md template (for project setup)
+
+> **Audience:** the setup agent writing a project's `AGENTS.md` (see README, "Setting up a new project"). Copy this file, fill in the placeholders, replace the sync-line SHA with the conventions commit used.
+
+<!-- conventions-sync: <sha-of-the-conventions-commit-used-at-setup> -->
+
+Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or reviewing code, before committing, and before filing or closing issues. Not sure which doc you need? [docs/README.md](docs/README.md) is the router.
+
+workflow: dev-main
+
+## Synced from conventions — [sync] pointers (diffed by scripts/conventions-sync.sh, patch suggested)
+
+- [sync] docs/CODING-STYLE.md
+- [sync] docs/TESTING.md
+- [sync] docs/RELEASE.md
+- [sync] docs/README.md
+- [sync] docs/workflows/dev-main.md
+- [sync] docs/lang/<lang>.md        <!-- one line per language this repo uses; delete unused -->
+- [sync] .vibe/skills/              <!-- shared skills: audit-and-fix, maintain-and-fix, conventions-sync -->
+- [sync] scripts/conventions-sync.sh
+
+## Project files — [project] pointers (never touched by the sync script)
+
+- [project] docs/PROJECT.md         <!-- fill in: build commands, layout, architecture, CI gotchas -->
+- [project] README.md
+
+Project-specific content (build commands, layout, architecture) lives in the
+[project] files above — never inside synced files, so upstream patches stay
+cleanly applicable.
