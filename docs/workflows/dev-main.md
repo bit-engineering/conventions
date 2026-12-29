@@ -11,6 +11,24 @@
 - *Exception:* self-owned **private** forks used purely as off-disk backup for longer work may be force-pushed. Once anyone else pulls from a fork, it counts as published and the rule applies there too.
 - **Push conflict:** rebase your unpushed commits onto the latest `origin/dev`, resolve conflicts, clean up again, push (fast-forward).
 
+## Before pushing
+
+**Before every push, review what would be pushed — messages and diff — not just your intent.** Generated content (heredocs, variables) is where errors concentrate: collapsed newlines, escaping issues, files never actually written. The review looks at the artifact:
+
+```bash
+git fetch origin
+git status --short                                    # nothing forgotten, nothing extra
+git log --format='--- %h ---%n%B' origin/dev..HEAD    # read EVERY message: subject,
+                                                      # blank line before the trailer
+                                                      # block, issue ref, typos
+git diff origin/dev..HEAD                             # read the ACTUAL diff, not --stat:
+                                                      # heredoc escaping, backticks,
+                                                      # <fill in> placeholders left behind,
+                                                      # file contents really written
+```
+
+Habits that feed the review: `read_file` after `write_file` for generated content (verify it landed), and never trusting a variable-built commit message without reading the resulting `git log` output.
+
 ## Bugfixing the released state — branches are the exception
 
 Branches are created from `main` **only** for bugfixing the released state:

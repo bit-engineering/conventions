@@ -1,6 +1,6 @@
 # AGENTS.md — conventions repo
 
-Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or reviewing docs, before committing, and before filing or closing issues. Not sure which doc you need? [docs/README.md](docs/README.md) is the router.
+Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or reviewing docs, before committing, before pushing, and before filing or closing issues. Not sure which doc you need? [docs/README.md](docs/README.md) is the router.
 
 workflow: dev-main
 
