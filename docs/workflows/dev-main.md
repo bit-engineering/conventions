@@ -7,6 +7,7 @@
 ## Local vs published history
 
 - **Local, unpushed commits are free:** rebase, reword, reorder, squash, drop, fix messages. Commit multiple steps as checkpoints and clean up before pushing — published history is the clean narrative.
+- **Every published commit should be in a working state** — compilable, gates passing where feasible. Local checkpoints may be broken; before pushing, squash or reorder so each published commit works (a broken step is never published alone). Verify at least HEAD before pushing; spot-check intermediates in longer series.
 - **Published history is immutable:** no force-push, no rebasing published commits — ever.
 - *Exception:* self-owned **private** forks used purely as off-disk backup for longer work may be force-pushed. Once anyone else pulls from a fork, it counts as published and the rule applies there too.
 - **Push conflict:** rebase your unpushed commits onto the latest `origin/dev`, resolve conflicts, clean up again, push (fast-forward).
