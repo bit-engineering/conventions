@@ -28,7 +28,7 @@ Changes to these conventions happen through issues and pull requests in this rep
 
 - `AGENTS.md` — router with binding pointers (template)
 - `docs/` — process rules, doc templates, router, `lang/` per-language style docs, `workflows/` named branching workflows
-- `.vibe/skills/` — shared Vibe skills (`audit-and-fix`, `maintain-and-fix`; copy-source only, they execute in the project repos)
+- `.vibe/skills/` — shared Vibe skills (`audit-and-fix`, `maintain-and-fix`, `conventions-sync`; copy-source only, they execute in the project repos)
 - `scripts/` — the sync helper
 
 ## Decision log
