@@ -24,6 +24,10 @@ workflow: dev-main
 - [sync] .vibe/skills/              <!-- shared skills: audit-and-fix, maintain-and-fix, conventions-sync -->
 - [sync] scripts/conventions-sync.sh
 
+## Template sync — [template] pointers (3-way merge suggested into the target, never applied)
+
+- [template] docs/AGENTS.template.md → AGENTS.md
+
 ## Project files — [project] pointers (never touched by the sync script)
 
 - [project] docs/PROJECT.md         <!-- fill in: build commands, layout, architecture, CI gotchas -->
