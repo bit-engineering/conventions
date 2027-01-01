@@ -17,8 +17,18 @@ bad() { printf 'FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
 assert_contains() { # <text> <needle> <case name>
 	if grep -qF -- "$2" <<< "$1"; then ok "$3"; else bad "$3 — missing: $2"; fi
 }
+assert_file_contains() { # <file> <needle> <case name>
+	if [[ -f "$1" ]] && grep -qF -- "$2" "$1"; then ok "$3"; else bad "$3 — missing in $1: $2"; fi
+}
 
-# --- fake upstream: commits A..D, tags v0.1.0@A v0.1.1@B v0.2.0@C v1.0.0@D ---
+# --- fake upstream: commits A..E ---------------------------------------------
+# README.md has 8 lines so merge regions stay separated by untouched lines
+# (git merge-file conflicts on adjacent-line changes too):
+#   A: l1..l8 (tag v0.1.0)     B: l2->L2b (v0.1.1)   C: l6->L6c (v0.2.0)
+#   D: L2b->L2d + guide-v2 (v1.0.0)   E: L6c->L6e (pushed later, untagged)
+# Cumulative upstream change vs A: README lines 2 and 6, docs/synced/guide.md.
+# Each sed targets the line's CURRENT value (a no-op sed would abort the
+# suite at the next git commit under set -e).
 UP_WORK="$WORK/upstream-work"
 UP_BARE="$WORK/upstream.git"
 git init -q "$UP_WORK"
@@ -26,30 +36,39 @@ git -C "$UP_WORK" config user.email test@example.com
 git -C "$UP_WORK" config user.name Test
 cd "$UP_WORK"
 git checkout -q -b dev
-echo "readme A" > README.md; git add -A; git commit -qm "upstream: A"; git tag v0.1.0
+mkdir -p docs/synced
+printf 'l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n' > README.md
+printf 'guide-v1\n' > docs/synced/guide.md
+git add -A; git commit -qm "upstream: A"; git tag v0.1.0
 A=$(git rev-parse HEAD)
-echo "readme B" > README.md; git add -A; git commit -qm "upstream: B"; git tag v0.1.1
+sed -i 's/^l2$/L2b/' README.md
+git add -A; git commit -qm "upstream: B"; git tag v0.1.1
 B=$(git rev-parse HEAD)
-echo "readme C" > README.md; git add -A; git commit -qm "upstream: C"; git tag v0.2.0
+sed -i 's/^l6$/L6c/' README.md
+git add -A; git commit -qm "upstream: C"; git tag v0.2.0
 C=$(git rev-parse HEAD)
-echo "readme D" > README.md; git add -A; git commit -qm "upstream: D"; git tag v1.0.0
+sed -i 's/^L2b$/L2d/' README.md
+printf 'guide-v2\n' > docs/synced/guide.md
+git add -A; git commit -qm "upstream: D"; git tag v1.0.0
 D=$(git rev-parse HEAD)
 git clone -q --bare "$UP_WORK" "$UP_BARE"
 
 # --- scratch project -------------------------------------------------------
 PROJ="$WORK/project"
-mkdir -p "$PROJ/scripts" "$PROJ/docs"
+mkdir -p "$PROJ/scripts" "$PROJ/docs/synced"
 cd "$PROJ"
 git init -q
 git config user.email test@example.com; git config user.name Test
 cp "$SCRIPT" scripts/
 git -C "$UP_WORK" show "$A:README.md" > README.md
+git -C "$UP_WORK" show "$A:docs/synced/guide.md" > docs/synced/guide.md
 echo "project notes" > docs/NOTES.md
 cat > AGENTS.md <<EOF
 # scratch project
 <!-- conventions-sync: $A -->
 <!-- conventions-version: v0.1.0 -->
 - [sync] README.md
+- [sync] docs/synced/
 - [project] docs/NOTES.md
 EOF
 git add -A; git commit -qm "scratch project"
@@ -60,10 +79,17 @@ run_check() { # captures check output into $OUT
 run_advance() { # captures advance output into $OUT_ADV
 	OUT_ADV="$(CONVENTIONS_REPO="$UP_BARE" CONVENTIONS_REF=dev bash scripts/conventions-sync.sh advance "${1:-}" 2>&1)" || true
 }
+SUGGEST=".git/conventions-sync/suggested"
 
-# --- case 1: clean check + release classification --------------------------
+# --- case 1: clean merges, no local adaptations (pin A, upstream D) ---------
 run_check
-assert_contains "$OUT" "applies cleanly to the working tree" "case 1: clean apply"
+assert_contains "$OUT" "clean merge: README.md" "case 1: README clean merge"
+assert_file_contains "$SUGGEST/README.md" "L2d" "case 1: suggestion has upstream l2 change"
+assert_file_contains "$SUGGEST/README.md" "L6c" "case 1: suggestion has upstream l6 change"
+assert_file_contains "$SUGGEST/README.md" "l1" "case 1: suggestion preserves untouched lines"
+assert_contains "$OUT" "clean merge: docs/synced/guide.md" "case 1: directory pointer merged"
+assert_file_contains "$SUGGEST/docs/synced/guide.md" "guide-v2" "case 1: directory suggestion written"
+assert_contains "$OUT" "summary: 2 clean merges, 0 with conflicts, 0 with local adaptations" "case 1: summary counts"
 assert_contains "$OUT" "version row: v0.1.0" "case 1: version row read"
 assert_contains "$OUT" "v0.1.1  non-breaking" "case 1: v0.1.1 non-breaking"
 assert_contains "$OUT" "v0.2.0  BREAKING" "case 1: v0.2.0 breaking (a-line bump)"
@@ -75,47 +101,68 @@ else
 	bad "case 1: diff-head recorded == D"
 fi
 
-# --- case 2: TOCTOU — upstream moves between check and advance -------------
+# --- case 2: clean merge WITH local adaptations (separated region) -----------
+sed -i 's/^l8$/L8-local/' README.md
+run_check
+assert_contains "$OUT" "clean merge, LOCAL ADAPTATIONS present" "case 2: adapted file flagged"
+assert_file_contains "$SUGGEST/README.md" "L8-local" "case 2: suggestion keeps local change"
+assert_file_contains "$SUGGEST/README.md" "L2d" "case 2: suggestion keeps upstream change"
+assert_contains "$OUT" "summary: 2 clean merges, 0 with conflicts, 1 with local adaptations" "case 2: summary counts adaptations"
+git checkout -q README.md
+
+# --- case 3: conflict where both sides changed the same line ------------------
+sed -i 's/^l2$/L2-local/' README.md
+run_check
+assert_contains "$OUT" "CONFLICTS" "case 3: conflict reported"
+assert_file_contains "$SUGGEST/README.md" "<<<<<<<" "case 3: conflict markers in suggestion"
+git checkout -q README.md
+
+# --- case 4: tracked file missing locally ------------------------------------
+rm README.md
+run_check
+assert_contains "$OUT" "MISSING LOCALLY" "case 4: missing-locally reported"
+git checkout -q README.md
+
+# --- case 5: TOCTOU — upstream moves between check and advance ---------------
 cd "$UP_WORK"
-echo "readme E" > README.md; git add -A; git commit -qm "upstream: E"
+sed -i 's/^L6c$/L6e/' README.md
+git add -A; git commit -qm "upstream: E"
 E=$(git rev-parse HEAD)
 git push -q "$UP_BARE" dev:dev
 cd "$PROJ"
 run_advance
 if grep -qF "$D" AGENTS.md && ! grep -qF "$E" AGENTS.md; then
-	ok "case 2: advance stopped at diff-head D, not live head E"
+	ok "case 5: advance stopped at diff-head D, not live head E"
 else
-	bad "case 2: advance stopped at diff-head D, not live head E"
+	bad "case 5: advance stopped at diff-head D, not live head E"
 fi
 run_check
-assert_contains "$OUT" "upstream: E" "case 2: E resurfaced in the next check"
+assert_contains "$OUT" "upstream: E" "case 5: E resurfaced in the next check"
 
-# --- case 3: local adaptation → conflict warning ---------------------------
-echo "local adaptation" >> README.md
-run_check
-assert_contains "$OUT" "WARNING: does not apply cleanly" "case 3: conflict warning"
-git checkout -q README.md
-
-# --- case 4: advance after fresh check, then no-changes --------------------
+# --- case 6: advance moves pin to E, then no-changes --------------------------
 run_check   # diff-head is now E
 run_advance
-grep -qF "$E" AGENTS.md && ok "case 4: advance moved pin to E" || bad "case 4: advance moved pin to E"
-run_check
-assert_contains "$OUT" "no upstream changes since the pin" "case 4: nothing to discuss after advance"
-
-# --- case 5: [project] file untouched ---------------------------------------
-if [[ "$(cat docs/NOTES.md)" == "project notes" ]]; then
-	ok "case 5: [project] file untouched"
+if grep -qF "$E" AGENTS.md; then
+	ok "case 6: advance moved pin to E"
 else
-	bad "case 5: [project] file untouched"
+	bad "case 6: advance moved pin to E"
+fi
+run_check
+assert_contains "$OUT" "no upstream changes since the pin" "case 6: nothing to discuss after advance"
+
+# --- case 7: [project] file untouched -----------------------------------------
+if [[ "$(cat docs/NOTES.md)" == "project notes" ]]; then
+	ok "case 7: [project] file untouched"
+else
+	bad "case 7: [project] file untouched"
 fi
 
-# --- case 6: advance without a prior check errors ---------------------------
+# --- case 8: advance without a prior check errors -----------------------------
 rm -f .git/conventions-sync/diff-head
 if CONVENTIONS_REPO="$UP_BARE" CONVENTIONS_REF=dev bash scripts/conventions-sync.sh advance >/dev/null 2>&1; then
-	bad "case 6: advance without check errors"
+	bad "case 8: advance without check errors"
 else
-	ok "case 6: advance without check errors"
+	ok "case 8: advance without check errors"
 fi
 
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
