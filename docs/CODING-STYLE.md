@@ -16,7 +16,7 @@ The full workflow — local vs published history, push conflicts, bugfix branche
 
 - **Pre-1.0: `0.a.b`** — `a` is the breaking line, `b` bumps for non-breaking changes (nothing is stable yet, so minor bumps may break).
 - **From 1.0: strict semver** — major only for breaking changes, minor for new content, patch for fixes.
-- Examples (conventions repo): renaming/moving a tracked file, changing the `[sync]`/`[project]` pointer or sync-line format, moving the skills/script location, removing a tracked file = **breaking**. Rule-content edits, new docs, typos = non-breaking.
+- Examples (conventions repo): renaming/moving a tracked file, changing the `[sync]`/`[project]`/`[template]` pointer or sync-line format, moving the skills/script location, removing a tracked file = **breaking**. Rule-content edits, new docs, typos = non-breaking.
 - Examples (product repo): a config-key rename = **breaking** (users must edit their env); a new feature = minor; a bugfix = patch.
 - Issue classification workflow (may-break → `decision` label, no milestone until decided): see "Issues & workflow" below.
 
@@ -47,7 +47,7 @@ Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 ## Documentation rules
 
 - **One home per rule:** a rule lives in exactly one file; `AGENTS.md` holds pointers, never copies.
-- **`AGENTS.md` = router + sync manifest:** task-triggered imperative pointers ("before X, read Y and follow it"), `[sync]`/`[project]` pointer types, and the sync line. Agents don't auto-load pointed-to files, so pointers are binding and task-triggered. Project-specific content lives in project files reached via `[project]` pointers; local modifications of synced files are allowed when they stay diff-friendly (additive; no rewrites of upstream lines).
+- **`AGENTS.md` = router + sync manifest:** task-triggered imperative pointers ("before X, read Y and follow it"), `[sync]`/`[project]`/`[template]` pointer types, and the sync line. Agents don't auto-load pointed-to files, so pointers are binding and task-triggered. Project-specific content lives in project files reached via `[project]` pointers; local modifications of synced files are allowed when they stay diff-friendly (additive; no rewrites of upstream lines).
 - **Hard rule first, explorative text below** — in this file and every task file.
 - **Living document:** every refactoring step updates the docs it touches (definition of done).
 - **Size:** split a file at ~150 lines of markdown text (images excluded) or when it covers two distinct tasks, whichever comes first. Images live as separate files, never inlined.
