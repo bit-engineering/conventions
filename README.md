@@ -1,5 +1,7 @@
 # conventions
 
+> **Audience:** everyone — setup and sync model for adopting projects; start here.
+
 How we work in this org: process, style and tooling agreements — branching and merging, releases, issue workflow, commit style, documentation rules, per-language style docs, and the shared Vibe skills.
 
 **Every repo is free to adopt these conventions, adapt them in its own copy, and propose global changes here.** Adoption is always deliberate.
