@@ -11,7 +11,7 @@ Tell your coding agent: **"Read the conventions repo (bit-engineering/convention
 The agent then:
 1. Copies the core docs, the shared skills (`.vibe/skills/`) and the sync script (`scripts/conventions-sync.sh`) into the project.
 2. Asks which workflow (`docs/workflows/`) and language docs (`docs/lang/`) the project uses, and copies those.
-3. Writes the project's `AGENTS.md`: `[sync]` pointers to the copied conventions files, `[project]` pointers to project-owned files, and the sync line `<!-- conventions-sync: <sha> -->` pinning the conventions commit used.
+3. Writes the project's `AGENTS.md`: `[sync]` pointers to the copied conventions files, `[project]` pointers to project-owned files, the sync line `<!-- conventions-sync: <sha> -->` pinning the conventions commit used, and the version row `<!-- conventions-version: vX.Y.Z -->` pinning the conventions release in use.
 4. Puts project-specific content (build commands, layout, architecture) in project files pointed to by `[project]` pointers — prefer these. Local modifications of synced files are allowed when they stay diff-friendly (additive; no rewrites of upstream lines) — the sync script flags patches that no longer apply cleanly for hand-merging.
 
 Every project is self-explorable from a fresh clone — no global setup on any laptop or PC (one Vibe trust prompt for project-local `.vibe/`).

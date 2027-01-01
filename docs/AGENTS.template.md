@@ -1,8 +1,9 @@
 # AGENTS.md template (for project setup)
 
-> **Audience:** the setup agent writing a project's `AGENTS.md` (see README, "Setting up a new project"). Copy this file, fill in the placeholders, replace the sync-line SHA with the conventions commit used.
+> **Audience:** the setup agent writing a project's `AGENTS.md` (see README, "Setting up a new project"). Copy this file, fill in the placeholders, replace the sync-line SHA with the conventions commit used and the version row with the conventions release in use.
 
 <!-- conventions-sync: <sha-of-the-conventions-commit-used-at-setup> -->
+<!-- conventions-version: vX.Y.Z -->
 
 Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or reviewing code, before committing, before pushing, and before filing or closing issues. Not sure which doc you need? [docs/README.md](docs/README.md) is the router.
 
