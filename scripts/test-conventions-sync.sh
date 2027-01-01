@@ -39,6 +39,7 @@ git checkout -q -b dev
 mkdir -p docs/synced
 printf 'l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n' > README.md
 printf 'guide-v1\n' > docs/synced/guide.md
+printf 't1\nt2\nt3\nt4\nt5\nt6\nt7\nt8\n' > docs/AGENTS.template.md
 git add -A; git commit -qm "upstream: A"; git tag v0.1.0
 A=$(git rev-parse HEAD)
 sed -i 's/^l2$/L2b/' README.md
@@ -49,6 +50,7 @@ git add -A; git commit -qm "upstream: C"; git tag v0.2.0
 C=$(git rev-parse HEAD)
 sed -i 's/^L2b$/L2d/' README.md
 printf 'guide-v2\n' > docs/synced/guide.md
+sed -i 's/^t2$/T2d/' docs/AGENTS.template.md
 git add -A; git commit -qm "upstream: D"; git tag v1.0.0
 D=$(git rev-parse HEAD)
 git clone -q --bare "$UP_WORK" "$UP_BARE"
@@ -63,12 +65,13 @@ cp "$SCRIPT" scripts/
 git -C "$UP_WORK" show "$A:README.md" > README.md
 git -C "$UP_WORK" show "$A:docs/synced/guide.md" > docs/synced/guide.md
 echo "project notes" > docs/NOTES.md
-cat > AGENTS.md <<EOF
-# scratch project
+git -C "$UP_WORK" show "$A:docs/AGENTS.template.md" > AGENTS.md
+cat >> AGENTS.md <<EOF
 <!-- conventions-sync: $A -->
 <!-- conventions-version: v0.1.0 -->
 - [sync] README.md
 - [sync] docs/synced/
+- [template] docs/AGENTS.template.md → AGENTS.md
 - [project] docs/NOTES.md
 EOF
 git add -A; git commit -qm "scratch project"
@@ -122,6 +125,30 @@ rm README.md
 run_check
 assert_contains "$OUT" "MISSING LOCALLY" "case 4: missing-locally reported"
 git checkout -q README.md
+
+# --- case 9: template clean merge (project rows preserved) --------------------
+run_check
+assert_contains "$OUT" "clean merge: docs/AGENTS.template.md -> AGENTS.md" "case 9: template clean merge"
+assert_file_contains "$SUGGEST/AGENTS.md" "T2d" "case 9: template suggestion has upstream change"
+assert_file_contains "$SUGGEST/AGENTS.md" "<!-- conventions-sync: $A -->" "case 9: suggestion preserves project rows"
+
+# --- case 10: template conflict (project adapted the same template line) ------
+sed -i 's/^t2$/t2-project/' AGENTS.md
+run_check
+assert_contains "$OUT" "CONFLICTS" "case 10: template conflict reported"
+assert_file_contains "$SUGGEST/AGENTS.md" "<<<<<<<" "case 10: template conflict markers"
+git checkout -q AGENTS.md
+
+# --- case 11: template divergence warning (no markers dumped) -----------------
+sed -i 's/^t[2-8]$/x&/' AGENTS.md
+run_check
+assert_contains "$OUT" "DIVERGED" "case 11: divergence warning"
+if [[ ! -f "$SUGGEST/AGENTS.md" ]]; then
+	ok "case 11: no markers dumped on divergence"
+else
+	bad "case 11: no markers dumped on divergence"
+fi
+git checkout -q AGENTS.md
 
 # --- case 5: TOCTOU — upstream moves between check and advance ---------------
 cd "$UP_WORK"

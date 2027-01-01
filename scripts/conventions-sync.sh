@@ -20,6 +20,7 @@
 #   <!-- conventions-version: vX.Y.Z -->   release line (agent-edited on acceptance)
 #   - [sync] docs/lang/go.md        # tracked: diffed, patch suggested
 #   - [project] docs/MY-PROJECT.md  # project-owned: never touched
+#   - [template] docs/AGENTS.template.md → AGENTS.md  # template sync: 3-way merge suggestion into target
 #
 # State (inside .git, never committed):
 #   conventions-upstream/   bare cache clone of the upstream repo
@@ -59,6 +60,9 @@ VERSION_ROW="$(grep -oE 'conventions-version:[[:space:]]*v?[0-9]+\.[0-9]+\.[0-9]
 mapfile -t POINTERS < <({ grep -oE '\[sync\][[:space:]]+[^[:space:]]+' "$AGENTS_MD" || true; } \
 	| sed -E 's/.*\[sync\][[:space:]]+//' | sort -u)
 (( ${#POINTERS[@]} > 0 )) || die "no [sync] pointers in $AGENTS_MD"
+
+# --- template pointers: [template] <source> → <target> rows (additive) ---
+TEMPLATE_ROWS="$(grep -E '\[template\]' "$AGENTS_MD" || true)"
 
 MODE="${1:-check}"
 
@@ -170,6 +174,43 @@ check)
 		printf 'no content changes in tracked paths (commits touched other files only)\n'
 	fi
 	printf 'summary: %s clean merges, %s with conflicts, %s with local adaptations, %s missing locally, %s upstream-unchanged\n' "$merged" "$conflicted" "$adapted" "$missing_local" "$upstream_unchanged"
+	if [[ -n "$TEMPLATE_ROWS" ]]; then
+		printf '\n== template suggestions ==\n'
+		while IFS= read -r row; do
+			if [[ -z "$row" ]]; then continue; fi
+			src="$(awk '{print $3}' <<< "$row")"
+			dst="$(awk '{print $NF}' <<< "$row")"
+			if ! git -C "$CACHE" cat-file -e "$UP_SHA:$src" 2>/dev/null; then
+				printf '  template source missing upstream: %s\n' "$src"
+				continue
+			fi
+			base_tmp="$(mktemp)"; theirs_tmp="$(mktemp)"
+			git -C "$CACHE" show "$PIN_FULL:$src" > "$base_tmp" 2>/dev/null || : > "$base_tmp"
+			git -C "$CACHE" show "$UP_SHA:$src" > "$theirs_tmp"
+			if cmp -s "$base_tmp" "$theirs_tmp"; then
+				printf '  template unchanged upstream: %s\n' "$src"
+			else
+				mkdir -p "$SUGGEST_DIR/$(dirname "$dst")"
+				set +e
+				git merge-file -p -L "project $dst" -L "template@pin (${PIN_FULL:0:7})" -L "template@upstream (${UP_SHA:0:7})" "$dst" "$base_tmp" "$theirs_tmp" > "$SUGGEST_DIR/$dst"
+				rc=$?
+				set -e
+				changed=$(diff "$dst" "$base_tmp" | grep -c '^[<>]' || true)
+				base_lines=$(wc -l < "$base_tmp")
+				if [[ $rc -gt 0 && $rc -lt 128 && $changed -gt $base_lines ]]; then
+					rm -f "$SUGGEST_DIR/$dst"
+					printf '  DIVERGED: %s has diverged too far from the template base — review manually, no markers dumped\n' "$dst"
+				elif [[ $rc -eq 0 ]]; then
+					printf '  clean merge: %s -> %s\n' "$src" "$dst"
+				elif [[ $rc -ge 128 ]]; then
+					printf '  ERROR merging template %s (rc=%s)\n' "$src" "$rc"
+				else
+					printf '  CONFLICTS (%s) — hand-merge markers in %s (explicit acceptance required)\n' "$rc" "$SUGGEST_DIR/$dst"
+				fi
+			fi
+			rm -f "$base_tmp" "$theirs_tmp"
+		done <<< "$TEMPLATE_ROWS"
+	fi
 	ADDED="$(git -C "$CACHE" diff --name-only --diff-filter=A "$PIN_FULL..$UP_SHA" -- "${POINTERS[@]}" || true)"
 	REMOVED="$(git -C "$CACHE" diff --name-only --diff-filter=D "$PIN_FULL..$UP_SHA" -- "${POINTERS[@]}" || true)"
 	if [[ -n "$ADDED" ]]; then
