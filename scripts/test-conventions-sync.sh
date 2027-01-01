@@ -40,6 +40,7 @@ mkdir -p docs/synced
 printf 'l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n' > README.md
 printf 'guide-v1\n' > docs/synced/guide.md
 printf 't1\nt2\nt3\nt4\nt5\nt6\nt7\nt8\n' > docs/AGENTS.template.md
+printf 'pointer-file\n' > pointers   # probe: makes a bogus [sync] header pointer observable (case 12)
 git add -A; git commit -qm "upstream: A"; git tag v0.1.0
 A=$(git rev-parse HEAD)
 sed -i 's/^l2$/L2b/' README.md
@@ -148,6 +149,25 @@ if [[ ! -f "$SUGGEST/AGENTS.md" ]]; then
 else
 	bad "case 11: no markers dumped on divergence"
 fi
+git checkout -q AGENTS.md
+
+# --- case 12: headers with pointer literals are not parsed as rows -----------
+cat >> AGENTS.md <<'EOF'
+## Synced from conventions — [sync] pointers (diffed by scripts/conventions-sync.sh, patch suggested)
+## Template sync — [template] pointers (3-way merge suggested into the target, never applied)
+EOF
+run_check
+if grep -qF "template source missing upstream: sync" <<< "$OUT"; then
+	bad "case 12: [template] header parsed as a row (spurious warning)"
+else
+	ok "case 12: [template] header not parsed as a row"
+fi
+if grep -qF "MISSING LOCALLY (existed at pin): pointers" <<< "$OUT"; then
+	bad "case 12: [sync] header parsed as a pointer (bogus missing-locally)"
+else
+	ok "case 12: [sync] header not parsed as a pointer"
+fi
+assert_contains "$OUT" "clean merge: docs/AGENTS.template.md -> AGENTS.md" "case 12: real template row still merges with headers present"
 git checkout -q AGENTS.md
 
 # --- case 5: TOCTOU — upstream moves between check and advance ---------------
