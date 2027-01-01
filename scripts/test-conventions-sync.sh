@@ -18,7 +18,7 @@ assert_contains() { # <text> <needle> <case name>
 	if grep -qF -- "$2" <<< "$1"; then ok "$3"; else bad "$3 — missing: $2"; fi
 }
 
-# --- fake upstream: commits A..D, tags v0.1.0@A v0.1.1@B v0.2.0@C ----------
+# --- fake upstream: commits A..D, tags v0.1.0@A v0.1.1@B v0.2.0@C v1.0.0@D ---
 UP_WORK="$WORK/upstream-work"
 UP_BARE="$WORK/upstream.git"
 git init -q "$UP_WORK"
@@ -32,7 +32,7 @@ echo "readme B" > README.md; git add -A; git commit -qm "upstream: B"; git tag v
 B=$(git rev-parse HEAD)
 echo "readme C" > README.md; git add -A; git commit -qm "upstream: C"; git tag v0.2.0
 C=$(git rev-parse HEAD)
-echo "readme D" > README.md; git add -A; git commit -qm "upstream: D"
+echo "readme D" > README.md; git add -A; git commit -qm "upstream: D"; git tag v1.0.0
 D=$(git rev-parse HEAD)
 git clone -q --bare "$UP_WORK" "$UP_BARE"
 
@@ -67,6 +67,7 @@ assert_contains "$OUT" "applies cleanly to the working tree" "case 1: clean appl
 assert_contains "$OUT" "version row: v0.1.0" "case 1: version row read"
 assert_contains "$OUT" "v0.1.1  non-breaking" "case 1: v0.1.1 non-breaking"
 assert_contains "$OUT" "v0.2.0  BREAKING" "case 1: v0.2.0 breaking (a-line bump)"
+assert_contains "$OUT" "v1.0.0  BREAKING" "case 1: v1.0.0 breaking (0.x to 1.0 major bump)"
 assert_contains "$OUT" "breaking release present" "case 1: breaking notice printed"
 if [[ -f .git/conventions-sync/diff-head && "$(cat .git/conventions-sync/diff-head)" == "$D" ]]; then
 	ok "case 1: diff-head recorded == D"
