@@ -41,7 +41,7 @@ Examples below ("server", "client") are illustrations, not requirements — adap
 ## 4. Decisions — one at a time, plain chat, no dialogs
 - The checkpoint dialogs in steps 3 and 5 are separate from decisions: the decisions themselves always stay in plain chat.
 - Before the first decision, enumerate the findings that need one and tell the user the total: "N findings need a decision".
-- Label every decision message with its position: **"Decision A of B"** (e.g. "Decision 3 of 8 — #151: reload knobs"), so the user always knows where they are in the sequence and how many remain.
+- Label every decision message with its position: **"Decision A of B"** (e.g. "Decision 3 of 8 — #N: reload knobs"), so the user always knows where they are in the sequence and how many remain.
 - Keep the decided/pending list in the notes file so the count survives context compaction; after each answer, update it before presenting the next decision.
 - For each finding needing a design decision: present the options plus your recommendation, ONE per message, and wait for the user's answer.
 - Immediately after the user decides, post the decision as a comment on the issue. Issues are the durable record, chats are not.

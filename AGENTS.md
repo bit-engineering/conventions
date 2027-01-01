@@ -4,7 +4,7 @@ Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or rev
 
 workflow: dev-main
 
-This repo is the **copy-source** for all other repos — its files are synced OUT, not in. No sync line here (decision 5). Development directly on `dev`; `main` moves only at tags (docs/workflows/dev-main.md).
+This repo is the **copy-source** for all other repos — its files are synced OUT, not in. No sync line here. Development directly on `dev`; `main` moves only at tags (docs/workflows/dev-main.md).
 
 - [project] README.md — setup and sync model for adopting projects
 - [project] docs/ — all convention docs (router: docs/README.md)
@@ -12,4 +12,4 @@ This repo is the **copy-source** for all other repos — its files are synced OU
 - [project] .vibe/skills/ — shared skills (execute here too): audit-and-fix, maintain-and-fix, conventions-sync
 - [project] scripts/conventions-sync.sh — the sync tool projects copy
 
-Operational: docs and shell scripts only; gates per docs/TESTING.md (test script + `bash -n`). Commits carry the Mistral Vibe trailer and reference their issue (decision 10).
+Operational: docs and shell scripts only; gates per docs/TESTING.md (test script + `bash -n`). Commits carry the Mistral Vibe trailer and reference their issue.
