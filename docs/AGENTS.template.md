@@ -5,7 +5,7 @@
 <!-- conventions-sync: <sha-of-the-conventions-commit-used-at-setup> -->
 <!-- conventions-version: vX.Y.Z -->
 
-Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or reviewing code, before committing, before pushing, and before filing or closing issues. Not sure which doc you need? [docs/README.md](docs/README.md) is the router.
+Binding: read [docs/CODING-STYLE.md](docs/CODING-STYLE.md) before writing or reviewing code or docs, before committing, before pushing, and before filing or closing issues. Not sure which doc you need? [docs/README.md](docs/README.md) is the router.
 
 ## External posting rule (standing)
 
