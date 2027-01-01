@@ -33,7 +33,7 @@ Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 
 ## Comment style
 
-**Code states the invariant, not the history. The "why" belongs in commit messages, issues and docs.** Use at most a single back-reference where it prevents re-reporting a known accepted residual.
+**Code states the invariant, not the history. The "why" belongs in commit messages and issues.** Use at most a single back-reference where it prevents re-reporting a known accepted residual.
 
 ## Issues & workflow
 
